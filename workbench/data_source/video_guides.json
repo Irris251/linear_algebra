@@ -1,0 +1,408 @@
+{
+  "1.1": [
+    {
+      "id": "3b1b-p1",
+      "platform": "3Blue1Brown",
+      "episode": "E00 · 序言",
+      "title": "00 - 线性代数的本质：序言（选看）",
+      "duration": "05:09",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1ys411472E/?p=1",
+      "youtubeUrl": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "officialUrl": "https://www.3blue1brown.com/topics/linear-algebra",
+      "whenToWatch": "精读前 5 分钟速览",
+      "whyWatch": "帮你从「背公式算矩阵」切换到「用几何变换理解线性代数」的全局视角。",
+      "watchPrompts": [
+        "为什么说学习线性代数最容易卡在「会算但不知道在算什么」？",
+        "视频里提到的几何直觉和数值计算之间是什么关系？"
+      ]
+    },
+    {
+      "id": "3b1b-p2",
+      "platform": "3Blue1Brown",
+      "episode": "E01 · P2",
+      "title": "01 - 向量究竟是什么？",
+      "duration": "09:52",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1ys411472E/?p=2",
+      "youtubeUrl": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "officialUrl": "https://www.3blue1brown.com/topics/linear-algebra",
+      "whenToWatch": "精读本讲前必看",
+      "whyWatch": "打通物理箭头、计算机有序列表与数学抽象向量三种视角，把加法和数乘看成空间运动。",
+      "watchPrompts": [
+        "为什么箭头只要方向和长度相同就视为同一个向量，而坐标必须先选定原点？",
+        "向量加法和数乘为什么是整门线性代数的全部基石？"
+      ]
+    },
+    {
+      "id": "3b1b-p3",
+      "platform": "3Blue1Brown",
+      "episode": "E02 · P3",
+      "title": "02 - 线性组合、张成的空间与基",
+      "duration": "09:59",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1ys411472E/?p=3",
+      "youtubeUrl": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "officialUrl": "https://www.3blue1brown.com/topics/linear-algebra",
+      "whenToWatch": "精读本讲后半段前看",
+      "whyWatch": "用动态网格直观看到「所有线性组合的集合 = 张成空间（Span）」，提前建立线性相关的画面感。",
+      "watchPrompts": [
+        "把一对二维向量想象成「只看箭头尖端」，它们什么时候张成整个平面，什么时候塌缩成一条线？",
+        "基向量（Basis）和坐标数值之间有什么依存关系？"
+      ]
+    }
+  ],
+  "1.2": [
+    {
+      "id": "3b1b-p10",
+      "platform": "3Blue1Brown",
+      "episode": "E07 · P10",
+      "title": "07 - 点积与对偶性",
+      "duration": "14:11",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1ys411472E/?p=10",
+      "youtubeUrl": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "officialUrl": "https://www.3blue1brown.com/topics/linear-algebra",
+      "whenToWatch": "读完点积公式后观看",
+      "whyWatch": "彻底解释为什么「对应分量相乘再相加」恰好等于「投影长度乘模长」，不再死记硬背。",
+      "watchPrompts": [
+        "1×2 矩阵压扁二维空间到数轴，和向量点积之间为什么完全等价？",
+        "什么叫一个向量和它对应的线性变换之间的「对偶性」？"
+      ]
+    }
+  ],
+  "1.3": [
+    {
+      "id": "3b1b-p4",
+      "platform": "3Blue1Brown",
+      "episode": "E03 · P4",
+      "title": "03 - 矩阵与线性变换",
+      "duration": "10:58",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1ys411472E/?p=4",
+      "youtubeUrl": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "officialUrl": "https://www.3blue1brown.com/topics/linear-algebra",
+      "whenToWatch": "精读本讲前必看",
+      "whyWatch": "建立整门课最关键的心智模型：矩阵不是死表格，而是记录「基向量 i_hat、j_hat 变换后落点」的动作说明书。",
+      "watchPrompts": [
+        "为什么线性变换必须保持网格线平行且等距分布、并且原点不动？",
+        "为什么只记录两个基向量的去向，就足以推算出平面上任意向量 Ax 的位置？"
+      ]
+    },
+    {
+      "id": "3b1b-p6",
+      "platform": "3Blue1Brown",
+      "episode": "附注1 · P6",
+      "title": "附注1 - 三维空间中的线性变换",
+      "duration": "04:45",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1ys411472E/?p=6",
+      "youtubeUrl": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "officialUrl": "https://www.3blue1brown.com/topics/linear-algebra",
+      "whenToWatch": "看完 P4 后顺手看（4 分钟）",
+      "whyWatch": "把 2×2 矩阵的几何画面直接推广到 3×3 矩阵的 i_hat, j_hat, k_hat 三列。",
+      "watchPrompts": [
+        "3×3 矩阵的三列分别对应哪三个基向量的落点坐标？"
+      ]
+    }
+  ],
+  "2.4": [
+    {
+      "id": "3b1b-p5",
+      "platform": "3Blue1Brown",
+      "episode": "E04 · P5",
+      "title": "04 - 矩阵乘法与线性变换复合",
+      "duration": "10:03",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1ys411472E/?p=5",
+      "youtubeUrl": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "officialUrl": "https://www.3blue1brown.com/topics/linear-algebra",
+      "whenToWatch": "精读本讲前必看",
+      "whyWatch": "一眼看穿为什么矩阵乘法「行乘列」这么怪、为什么 AB≠BA，却天然满足结合律 (AB)C=A(BC)。",
+      "watchPrompts": [
+        "AB 为什么对应「先做 B 变换，再做 A 变换」而不是从左到右？",
+        "怎么用基向量两次落点直接推导出矩阵乘法的数值公式？"
+      ]
+    }
+  ],
+  "2.5": [
+    {
+      "id": "3b1b-p8",
+      "platform": "3Blue1Brown",
+      "episode": "E06 · P8",
+      "title": "06 - 逆矩阵、列空间与零空间",
+      "duration": "12:09",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1ys411472E/?p=8",
+      "youtubeUrl": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "officialUrl": "https://www.3blue1brown.com/topics/linear-algebra",
+      "whenToWatch": "精读本讲前必看",
+      "whyWatch": "把「矩阵可逆 / 不可逆」翻译成「空间是否被压扁降维，从而还能不能倒带还原」。",
+      "watchPrompts": [
+        "当二维平面被矩阵压成一条直线甚至一个点时，为什么找不到逆矩阵？",
+        "逆变换 A⁻¹ 在几何上是如何把变换后的结果拉回原位的？"
+      ]
+    }
+  ],
+  "2.8": [
+    {
+      "id": "3b1b-p9",
+      "platform": "3Blue1Brown",
+      "episode": "附注2 · P9",
+      "title": "附注2 - 非方阵（跨维度线性变换）",
+      "duration": "04:26",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1ys411472E/?p=9",
+      "youtubeUrl": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "officialUrl": "https://www.3blue1brown.com/topics/linear-algebra",
+      "whenToWatch": "理解 m×n 矩阵的秩前看",
+      "whyWatch": "用 4 分钟搞定 3×2（升维嵌入）与 2×3（降维投影）矩阵的几何意义，自然接上相抵标准形与满秩概念。",
+      "watchPrompts": [
+        "3×2 矩阵和 2×3 矩阵分别把几维空间的基向量送到几维空间？"
+      ]
+    }
+  ],
+  "3.0": [
+    {
+      "id": "3b1b-p11",
+      "platform": "3Blue1Brown",
+      "episode": "E08-1 · P11",
+      "title": "08第一部分 - 叉积的标准介绍",
+      "duration": "08:53",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1ys411472E/?p=11",
+      "youtubeUrl": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "officialUrl": "https://www.3blue1brown.com/topics/linear-algebra",
+      "whenToWatch": "学外积与混合积时观看",
+      "whyWatch": "建立三维叉积的面积模长、右手定则方向以及定向符号的直观画面。",
+      "watchPrompts": [
+        "为什么 v×w 的模长等于平行四边形面积，且 v×w = -w×v？"
+      ]
+    },
+    {
+      "id": "3b1b-p12",
+      "platform": "3Blue1Brown",
+      "episode": "E08-2 · P12",
+      "title": "08第二部分 - 以线性变换的眼光看叉积",
+      "duration": "13:10",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1ys411472E/?p=12",
+      "youtubeUrl": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "officialUrl": "https://www.3blue1brown.com/topics/linear-algebra",
+      "whenToWatch": "进阶选看（打通叉积与行列式）",
+      "whyWatch": "揭示叉积为什么能写成带 i, j, k 的三阶行列式展开——核心是体积函数与点积的对偶。",
+      "watchPrompts": [
+        "为什么把 [x,y,z] 放进三阶行列式第一列，正好等于它与某个固定向量的点积？"
+      ]
+    }
+  ],
+  "3.1": [
+    {
+      "id": "3b1b-p15",
+      "platform": "3Blue1Brown",
+      "episode": "E11 · P15",
+      "title": "11 - 抽象向量空间",
+      "duration": "16:46",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1ys411472E/?p=15",
+      "youtubeUrl": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "officialUrl": "https://www.3blue1brown.com/topics/linear-algebra",
+      "whenToWatch": "读抽象向量空间与函数/矩阵空间前看",
+      "whyWatch": "帮你跨过从「几何箭头」到「满足线性公理的多项式/函数/矩阵」的思维门槛。",
+      "watchPrompts": [
+        "求导算子 d/dx 为什么也是一种「线性变换」，甚至能写成矩阵？",
+        "公理化向量空间为什么要抽象出那 8 条加数乘规则？"
+      ]
+    }
+  ],
+  "3.2": [
+    {
+      "id": "3b1b-p8-null",
+      "platform": "3Blue1Brown",
+      "episode": "E06 · P8（后半段）",
+      "title": "06 - 逆矩阵、列空间与零空间（聚焦零空间）",
+      "duration": "12:09",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1ys411472E/?p=8",
+      "youtubeUrl": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "officialUrl": "https://www.3blue1brown.com/topics/linear-algebra",
+      "whenToWatch": "精读本讲前快速复习后半段",
+      "whyWatch": "看清零空间 N(A) 就是「被线性变换压扁到原点的所有向量集合」，立刻明白基础解系在描述什么。",
+      "watchPrompts": [
+        "为什么零空间里的自由变量个数，正好等于空间被压扁坍缩掉的维度数？"
+      ]
+    }
+  ],
+  "3.4": [
+    {
+      "id": "3b1b-p3-basis",
+      "platform": "3Blue1Brown",
+      "episode": "E02 · P3（温故）",
+      "title": "02 - 线性组合、张成的空间与基（重温维度直觉）",
+      "duration": "09:59",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1ys411472E/?p=3",
+      "youtubeUrl": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "officialUrl": "https://www.3blue1brown.com/topics/linear-algebra",
+      "whenToWatch": "容易把「相关/张成/基」绕晕时回看",
+      "whyWatch": "用「增加一个新向量到底有没有把张成空间撑大一维」来秒判线性无关与基。",
+      "watchPrompts": [
+        "为什么说「线性无关 = 每个新向量都贡献了全新的自由维度」？"
+      ]
+    }
+  ],
+  "3.5": [
+    {
+      "id": "mit-l10",
+      "platform": "MIT 18.06",
+      "episode": "Lecture 10",
+      "title": "The Four Fundamental Subspaces（四个基本子空间）",
+      "duration": "49:00",
+      "youtubeUrl": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+      "officialUrl": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+      "whenToWatch": "对行秩=列秩及四大子空间维数迷糊时选看",
+      "whyWatch": "Strang 亲自在黑板上画出矩阵四大子空间「两两一组、各自住在 R^n 与 R^m」的经典全局图（3b1b 未单开此专题）。",
+      "watchPrompts": [
+        "行空间 C(A^T) 和零空间 N(A) 为什么住在同一个 R^n，而列空间 C(A) 和左零空间 N(A^T) 住在 R^m？"
+      ]
+    }
+  ],
+  "4.2": [
+    {
+      "id": "mit-l15",
+      "platform": "MIT 18.06",
+      "episode": "Lecture 15",
+      "title": "Projections onto Subspaces（向子空间的正交投影）",
+      "duration": "49:00",
+      "youtubeUrl": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+      "officialUrl": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+      "whenToWatch": "推导投影矩阵 P=A(A^T A)^{-1}A^T 前选看",
+      "whyWatch": "3b1b 系列未单讲投影矩阵，Strang 在本讲从误差向量 e=b-p 垂直于列空间一步推出投影公式。",
+      "watchPrompts": [
+        "为什么误差向量 b - Ax_hat 必须落入左零空间 N(A^T)？"
+      ]
+    }
+  ],
+  "4.3": [
+    {
+      "id": "mit-l16",
+      "platform": "MIT 18.06",
+      "episode": "Lecture 16",
+      "title": "Projection Matrices and Least Squares（投影矩阵与最小二乘）",
+      "duration": "48:00",
+      "youtubeUrl": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+      "officialUrl": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+      "whenToWatch": "学正规方程 A^T A x_hat = A^T b 时选看",
+      "whyWatch": "直观连接「无解的 Ax=b」与「求最优近似解的正规方程」，打通数据拟合和微积分求极值。",
+      "watchPrompts": [
+        "为什么线性方程组无解时，左右两边同时左乘 A^T 就能投影出最接近的解？"
+      ]
+    }
+  ],
+  "5.1": [
+    {
+      "id": "3b1b-p7",
+      "platform": "3Blue1Brown",
+      "episode": "E05 · P7",
+      "title": "05 - 行列式",
+      "duration": "10:03",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1ys411472E/?p=7",
+      "youtubeUrl": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "officialUrl": "https://www.3blue1brown.com/topics/linear-algebra",
+      "whenToWatch": "学行列式 10 条性质前必看",
+      "whyWatch": "用「面积/体积的缩放倍数 + 空间是否翻转」一眼秒懂 det(AB)=det(A)det(B)、换行变号、det(A)=0。",
+      "watchPrompts": [
+        "负的行列式在几何上代表什么？（空间像纸一样被翻面）",
+        "为什么 det(A)=0 等价于变换把空间压扁到更低维度？"
+      ]
+    }
+  ],
+  "5.3": [
+    {
+      "id": "3b1b-p16",
+      "platform": "3Blue1Brown",
+      "episode": "E12 · P16",
+      "title": "12 - 克莱姆法则，几何解释",
+      "duration": "12:13",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1ys411472E/?p=16",
+      "youtubeUrl": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "officialUrl": "https://www.3blue1brown.com/topics/linear-algebra",
+      "whenToWatch": "看完克拉默法则代数公式后观看",
+      "whyWatch": "用「等底等高剪切不变形 + 面积比值」把神秘的换列求行列式比值变成小学面积直觉。",
+      "watchPrompts": [
+        "为什么把坐标 x 看成单位正方形沿某边伸长后的面积，在正交变换和一般线性变换下有明显区别？"
+      ]
+    }
+  ],
+  "6.0": [
+    {
+      "id": "3b1b-p13",
+      "platform": "3Blue1Brown",
+      "episode": "E09 · P13",
+      "title": "09 - 基变换",
+      "duration": "12:51",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1ys411472E/?p=13",
+      "youtubeUrl": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "officialUrl": "https://www.3blue1brown.com/topics/linear-algebra",
+      "whenToWatch": "精读过渡矩阵与相似变换前必看",
+      "whyWatch": "全系列最救命的一集：用「语言翻译」瞬间记牢 P⁻¹AP 为什么左乘逆矩阵、右乘过渡矩阵。",
+      "watchPrompts": [
+        "如何把 B = P⁻¹AP 读成「先翻译回标准坐标系 → 做变换 A → 再翻译回新坐标系」？",
+        "同一线性变换在不同基下的矩阵相似，到底「相似」在哪里？"
+      ]
+    }
+  ],
+  "6.1": [
+    {
+      "id": "3b1b-p14",
+      "platform": "3Blue1Brown",
+      "episode": "E10 · P14",
+      "title": "10 - 特征向量与特征值",
+      "duration": "17:15",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1ys411472E/?p=14",
+      "youtubeUrl": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "officialUrl": "https://www.3blue1brown.com/topics/linear-algebra",
+      "whenToWatch": "精读本讲前必看",
+      "whyWatch": "用动画直击 Ax=λx 的几何核心——在空间剧烈变形中「方向纹丝不动、只发生纯拉伸」的特征轴。",
+      "watchPrompts": [
+        "旋转矩阵为什么没有实特征向量（对应复特征值）？",
+        "为什么 det(A - λI) = 0 恰好在寻找「能把某些非零向量压扁到零」的 λ？"
+      ]
+    }
+  ],
+  "6.2": [
+    {
+      "id": "3b1b-p14-diag",
+      "platform": "3Blue1Brown",
+      "episode": "E10 · P14（后半段）",
+      "title": "10 - 特征基视角理解矩阵对角化 A = PΛP⁻¹",
+      "duration": "17:15",
+      "bilibiliUrl": "https://www.bilibili.com/video/BV1ys411472E/?p=14",
+      "youtubeUrl": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+      "officialUrl": "https://www.3blue1brown.com/topics/linear-algebra",
+      "whenToWatch": "连接特征值与矩阵高次幂 A^k 时重温",
+      "whyWatch": "把「基变换 P9」和「特征向量 P10」合二为一：用特征向量做基，变换就简化成纯对角缩放 Λ。",
+      "watchPrompts": [
+        "为什么只要找齐 n 个线性无关的特征向量当基，计算 A^100 就变成对角线直接求 100 次方？"
+      ]
+    }
+  ],
+  "6.4": [
+    {
+      "id": "mit-l25",
+      "platform": "MIT 18.06",
+      "episode": "Lecture 25",
+      "title": "Symmetric Matrices and Positive Definiteness（对称矩阵与谱定理）",
+      "duration": "44:00",
+      "youtubeUrl": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+      "officialUrl": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+      "whenToWatch": "理解实对称阵为何必有实特征值与正交特征向量时选看",
+      "whyWatch": "Strang 拆解「对称矩阵 = 黄金矩阵」：S = QΛQ^T 如何把普通对角化升级成旋转+纯拉伸。",
+      "watchPrompts": [
+        "为什么实对称矩阵不同特征值对应的特征向量天然互相垂直？"
+      ]
+    }
+  ],
+  "6.5": [
+    {
+      "id": "mit-l27",
+      "platform": "MIT 18.06",
+      "episode": "Lecture 27",
+      "title": "Positive Definite Matrices and Minima（正定矩阵与极小值碗面）",
+      "duration": "51:00",
+      "youtubeUrl": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+      "officialUrl": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+      "whenToWatch": "学正定二次型与椭球主轴时选看",
+      "whyWatch": "把二次型 x^T A x 彻底图像化为「向上开口的碗面（正定）」还是「马鞍面（不定）」。",
+      "watchPrompts": [
+        "正定的五大判据（特征值全正、主元全正、顺序主子式全正）为什么总是一致的？"
+      ]
+    }
+  ]
+}
