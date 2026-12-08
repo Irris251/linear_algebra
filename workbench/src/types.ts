@@ -171,6 +171,8 @@ export interface StudyState {
 
 export type AppView = 'study' | 'bank' | 'wrongbook' | 'overview';
 
+export const DATA_CACHE_VERSION = '20261208-v2';
+
 export function normalizePdfChapter(raw: string): string {
   return raw.replace(/^(第\d+章)\s*/, '$1 ').trim();
 }

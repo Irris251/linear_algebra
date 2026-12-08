@@ -18,6 +18,7 @@ import {
   createDefaultStudyState,
   createEmptyAttempt,
   CurriculumItem,
+  DATA_CACHE_VERSION,
   ExerciseItem,
   ReadingMode,
   StudyState,
@@ -115,8 +116,12 @@ export function App() {
   useEffect(() => {
     let alive = true;
     Promise.all([
-      fetch('./data/curriculum.json').then((r) => r.json() as Promise<CurriculumItem[]>),
-      fetch('./data/exercises_all.json').then((r) => r.json() as Promise<ExerciseItem[]>),
+      fetch(`./data/curriculum.json?v=${DATA_CACHE_VERSION}`).then(
+        (r) => r.json() as Promise<CurriculumItem[]>
+      ),
+      fetch(`./data/exercises_all.json?v=${DATA_CACHE_VERSION}`).then(
+        (r) => r.json() as Promise<ExerciseItem[]>
+      ),
       loadInitialStudyState(),
     ])
       .then(([cur, exs, init]) => {
@@ -152,7 +157,7 @@ export function App() {
     setChapterLoading(true);
     setChapterError('');
 
-    fetch(`./data/chapters/${encodeURIComponent(activeChapterId)}.json`)
+    fetch(`./data/chapters/${encodeURIComponent(activeChapterId)}.json?v=${DATA_CACHE_VERSION}`)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<ChapterBundle>;

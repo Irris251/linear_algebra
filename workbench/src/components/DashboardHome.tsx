@@ -38,7 +38,10 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
   const stats = useMemo(() => {
     const mainline = curriculum.filter((c) => c.hasExercises);
     const mainlineDone = mainline.filter((c) => chapterStatus[c.id] === 'done').length;
-    const mainlineMins = mainline.reduce((s, c) => s + c.examReadMinutes, 0);
+    const mainlineMins = mainline.reduce(
+      (s, c) => s + (c.examReadMinutes ?? c.coreReadMinutes ?? c.readMinutes ?? 0),
+      0
+    );
     const correctCount = exercises.filter((e) => attempts[e.id]?.status === 'correct').length;
     const activeWrongCount = exercises.filter((e) => {
       const r = attempts[e.id];
@@ -163,7 +166,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
                         </div>
 
                         <div className="flex items-center gap-5 fs-ui text-[var(--text-muted)] tabular-nums shrink-0">
-                          <span>速查 {item.examReadMinutes} 分钟</span>
+                          <span>速查 {item.examReadMinutes ?? item.coreReadMinutes ?? item.readMinutes} 分钟</span>
                           <span className="text-[var(--text-primary)] font-semibold min-w-[96px] text-right">
                             {item.totalCount} 题
                             {item.synthesisCount > 0 ? ` (${item.synthesisCount}综)` : ''}
@@ -207,7 +210,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
                         {item.title}
                       </span>
                       <span className="fs-ui text-[var(--text-muted)] tabular-nums shrink-0">
-                        速查 {item.examReadMinutes} 分钟 · 解锁后续 {item.futureUnlockCount} 题
+                        速查 {item.examReadMinutes ?? item.coreReadMinutes ?? item.readMinutes} 分钟 · 解锁后续 {item.futureUnlockCount} 题
                       </span>
                     </button>
                   ))}
@@ -287,7 +290,9 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
                 onClick={() => onSelectChapter(resumeItem.id)}
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white fs-body font-medium ui-transition tactile-press cursor-pointer"
               >
-                <span>进入刷题（速查 {resumeItem.examReadMinutes} 分钟）</span>
+                <span>
+                  进入刷题（速查 {resumeItem.examReadMinutes ?? resumeItem.coreReadMinutes ?? resumeItem.readMinutes} 分钟）
+                </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             )}

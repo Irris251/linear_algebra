@@ -21,6 +21,7 @@ import {
   ChapterBundle,
   ChapterStatus,
   CurriculumItem,
+  DATA_CACHE_VERSION,
   FullChapterPayload,
   ReadingMode,
 } from '../types';
@@ -153,7 +154,7 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
     let alive = true;
     setFullLoading(true);
     setFullError('');
-    fetch(`./data/chapters_full/${encodeURIComponent(activeChapterId)}.json`)
+    fetch(`./data/chapters_full/${encodeURIComponent(activeChapterId)}.json?v=${DATA_CACHE_VERSION}`)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<FullChapterPayload>;
@@ -609,8 +610,8 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
                 <span className="hidden sm:inline-flex items-center gap-1.5 fs-ui text-[var(--text-muted)] tabular-nums px-2">
                   <span>
                     {showingFull
-                      ? `完整教材约 ${bundle.fullReadMinutes} 分钟`
-                      : `速查约 ${bundle.examReadMinutes} 分钟`}
+                      ? `完整教材约 ${bundle.fullReadMinutes ?? bundle.readMinutes} 分钟`
+                      : `速查约 ${bundle.examReadMinutes ?? bundle.coreReadMinutes ?? bundle.readMinutes} 分钟`}
                   </span>
                 </span>
               )}
@@ -717,7 +718,7 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
                   <div className="mt-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
                     <div className="fs-ui text-[var(--text-secondary)]">
                       当前为<strong className="text-[var(--text-primary)]">高分极简速查卡</strong>
-                      （约 {bundle.examReadMinutes} 分钟）。做题遇到定理不会推或想看教材例题时，可按需展开完整教材（约 {bundle.fullReadMinutes} 分钟）。
+                      （约 {bundle.examReadMinutes ?? bundle.coreReadMinutes ?? bundle.readMinutes} 分钟）。做题遇到定理不会推或想看教材例题时，可按需展开完整教材（约 {bundle.fullReadMinutes ?? bundle.readMinutes} 分钟）。
                     </div>
                     <button
                       type="button"
@@ -737,7 +738,7 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
                       {bundle.isSupplement ? ' / 增补讲义' : ''}
                     </span>
                     <span>
-                      高分速查 {bundle.examReadMinutes} 分钟 / 完整教材 {bundle.fullReadMinutes} 分钟
+                      高分速查 {bundle.examReadMinutes ?? bundle.coreReadMinutes ?? bundle.readMinutes} 分钟 / 完整教材 {bundle.fullReadMinutes ?? bundle.readMinutes} 分钟
                     </span>
                   </div>
 
