@@ -56,6 +56,12 @@ export interface FutureUnlockItem {
   prereq_sections: string[];
 }
 
+export interface FullChapterPayload {
+  id: string;
+  toc: TocItem[];
+  markdown: string;
+}
+
 export interface ChapterBundle {
   id: string;
   group: string;
@@ -64,10 +70,15 @@ export interface ChapterBundle {
   nextId: string | null;
   readMinutes: number;
   coreReadMinutes: number;
+  examReadMinutes: number;
   fullReadMinutes: number;
   coreChars: number;
+  examChars: number;
   fullChars: number;
   isOptional: boolean;
+  isHighFreq: boolean;
+  hasExercises: boolean;
+  hasFullBundle: boolean;
   videoGuides: VideoGuideItem[];
   toc: TocItem[];
   markdown: string;
@@ -93,10 +104,14 @@ export interface CurriculumItem {
   title: string;
   readMinutes: number;
   coreReadMinutes: number;
+  examReadMinutes: number;
   fullReadMinutes: number;
   coreChars: number;
+  examChars: number;
   fullChars: number;
   isOptional: boolean;
+  isHighFreq: boolean;
+  hasExercises: boolean;
   videoCount: number;
   videos?: CurriculumVideoRef[];
   directCount: number;
@@ -177,7 +192,7 @@ export function createDefaultStudyState(): StudyState {
   return {
     version: 1,
     updatedAt: 0,
-    lastChapterId: '1.1',
+    lastChapterId: '2.5',
     chapterStatus: {},
     attempts: {},
     watchedVideos: {},

@@ -21,7 +21,7 @@ function normalizeState(raw: unknown): StudyState {
   return {
     version: 1,
     updatedAt: typeof obj.updatedAt === 'number' ? obj.updatedAt : 0,
-    lastChapterId: typeof obj.lastChapterId === 'string' && obj.lastChapterId ? obj.lastChapterId : '1.1',
+    lastChapterId: typeof obj.lastChapterId === 'string' && obj.lastChapterId ? obj.lastChapterId : '2.5',
     chapterStatus: obj.chapterStatus && typeof obj.chapterStatus === 'object' ? obj.chapterStatus : {},
     attempts: obj.attempts && typeof obj.attempts === 'object' ? obj.attempts : {},
     watchedVideos: obj.watchedVideos && typeof obj.watchedVideos === 'object' ? obj.watchedVideos : {},

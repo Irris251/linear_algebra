@@ -7,19 +7,21 @@ import {
   ChevronDown,
   ChevronRight,
   Compass,
-  Layers,
+  Flame,
   List,
   PanelLeftClose,
   PanelLeftOpen,
   PanelRightClose,
   PanelRightOpen,
   PlayCircle,
+  Zap,
 } from 'lucide-react';
 import {
   AttemptRecord,
   ChapterBundle,
   ChapterStatus,
   CurriculumItem,
+  FullChapterPayload,
   ReadingMode,
 } from '../types';
 import { renderInlineMathHtml } from '../lib/markdown';
@@ -82,13 +84,20 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
   onClearFocusExercise,
 }) => {
   const readerScrollRef = useRef<HTMLDivElement>(null);
+  const fullCacheRef = useRef<Record<string, FullChapterPayload>>({});
   const draggingRef = useRef<boolean>(false);
+
   const [practiceTab, setPracticeTab] = useState<PracticeTab>('all');
   const [mobileTab, setMobileTab] = useState<MobileTab>('read');
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(false);
   const [tocOpen, setTocOpen] = useState<boolean>(true);
+  const [zeroExOpen, setZeroExOpen] = useState<boolean>(false);
   const [unlocksExpanded, setUnlocksExpanded] = useState<boolean>(false);
   const [readerScrolled, setReaderScrolled] = useState<boolean>(false);
+
+  const [fullPayload, setFullPayload] = useState<FullChapterPayload | null>(null);
+  const [fullLoading, setFullLoading] = useState<boolean>(false);
+  const [fullError, setFullError] = useState<string>('');
 
   const sectionTitles = useMemo(() => {
     const m: Record<string, string> = {};
@@ -96,9 +105,14 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
     return m;
   }, [curriculum]);
 
-  const groupedCurriculum = useMemo(() => {
+  const { mainlineGroups, zeroExItems } = useMemo(() => {
     const groups: { name: string; items: CurriculumItem[] }[] = [];
+    const zeros: CurriculumItem[] = [];
     for (const item of curriculum) {
+      if (!item.hasExercises) {
+        zeros.push(item);
+        continue;
+      }
       let g = groups.find((x) => x.name === item.group);
       if (!g) {
         g = { name: item.group, items: [] };
@@ -106,8 +120,15 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
       }
       g.items.push(item);
     }
-    return groups;
+    return { mainlineGroups: groups, zeroExItems: zeros };
   }, [curriculum]);
+
+  // Auto-open zero-exercise drawer if user explicitly navigates to a 0-exercise chapter
+  useEffect(() => {
+    if (zeroExItems.some((z) => z.id === activeChapterId)) {
+      setZeroExOpen(true);
+    }
+  }, [activeChapterId, zeroExItems]);
 
   useEffect(() => {
     setPracticeTab('all');
@@ -116,20 +137,42 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
     }
     setUnlocksExpanded(false);
     setReaderScrolled(false);
+    setFullError('');
+    setFullPayload(fullCacheRef.current[activeChapterId] ?? null);
     readerScrollRef.current?.scrollTo({ top: 0 });
   }, [activeChapterId, focusExerciseId]);
 
-  // Sync <details class="la-fold"> open state with readingMode without resetting scroll position
+  // Lazy-load full layered textbook only when readingMode === 'full'
   useEffect(() => {
-    if (loading || !bundle) return;
-    const container = readerScrollRef.current;
-    if (!container) return;
-    const folds = container.querySelectorAll<HTMLDetailsElement>('details.la-fold');
-    const shouldOpen = readingMode === 'full';
-    folds.forEach((d) => {
-      d.open = shouldOpen;
-    });
-  }, [readingMode, bundle?.id, loading]);
+    if (readingMode !== 'full' || !activeChapterId) return;
+    const cached = fullCacheRef.current[activeChapterId];
+    if (cached) {
+      setFullPayload(cached);
+      return;
+    }
+    let alive = true;
+    setFullLoading(true);
+    setFullError('');
+    fetch(`./data/chapters_full/${encodeURIComponent(activeChapterId)}.json`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<FullChapterPayload>;
+      })
+      .then((data) => {
+        if (!alive) return;
+        fullCacheRef.current[activeChapterId] = data;
+        setFullPayload(data);
+        setFullLoading(false);
+      })
+      .catch((err) => {
+        if (!alive) return;
+        setFullError(String(err));
+        setFullLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [readingMode, activeChapterId]);
 
   // Auto-locate highlighted exercise from global search
   useEffect(() => {
@@ -202,6 +245,11 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
     return { total: exercises.length, done, synth, direct: exercises.length - synth, wrong };
   }, [exercises, attempts]);
 
+  const showingFull =
+    readingMode === 'full' && fullPayload !== null && fullPayload.id === activeChapterId;
+  const activeToc = showingFull ? fullPayload.toc : bundle?.toc ?? [];
+  const activeMarkdown = showingFull ? fullPayload.markdown : bundle?.markdown ?? '';
+
   const scrollToHeading = (tocIdx: number) => {
     setMobileDrawerOpen(false);
     setMobileTab('read');
@@ -223,10 +271,54 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
   const nextInfo = bundle?.nextId ? curriculum.find((c) => c.id === bundle.nextId) : null;
   const isDone = chapterStatus[activeChapterId] === 'done';
 
+  const renderSidebarItem = (item: CurriculumItem) => {
+    const active = item.id === activeChapterId;
+    const st = chapterStatus[item.id] || 'unread';
+    return (
+      <button
+        key={item.id}
+        type="button"
+        onClick={() => {
+          onSelectChapter(item.id);
+          setMobileDrawerOpen(false);
+        }}
+        className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 text-left fs-ui border-l-2 ui-transition cursor-pointer ${
+          active
+            ? 'border-l-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
+            : item.isOptional || !item.hasExercises
+            ? 'border-l-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
+            : 'border-l-transparent text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+        }`}
+      >
+        <span className="flex items-center gap-2 min-w-0">
+          <CheckCircle2
+            className={`w-4 h-4 shrink-0 ${
+              st === 'done'
+                ? 'text-[var(--success)]'
+                : active
+                ? 'text-[var(--accent)]'
+                : 'text-[var(--border-strong)]'
+            }`}
+          />
+          <span className="truncate">{item.title}</span>
+        </span>
+        <span className="shrink-0 flex items-center gap-1 tabular-nums fs-ui text-[var(--text-muted)]">
+          {item.isHighFreq && (
+            <Flame className="w-3.5 h-3.5 text-[var(--warn)]" aria-label="高频真题" />
+          )}
+          {item.videoCount > 0 && (
+            <PlayCircle className="w-3.5 h-3.5 text-[var(--accent)]" aria-label="含视频导学" />
+          )}
+          {item.totalCount > 0 && <span className="font-medium">{item.totalCount}</span>}
+        </span>
+      </button>
+    );
+  };
+
   const sidebarContent = (
     <div className="h-full flex flex-col bg-[var(--bg-surface)]">
       {/* Current Section TOC */}
-      {bundle && bundle.toc.length > 0 && (
+      {bundle && activeToc.length > 0 && (
         <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70">
           <button
             type="button"
@@ -237,14 +329,14 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
               <List className="w-4 h-4 text-[var(--accent)]" />
               本讲大纲
               <span className="tabular-nums text-[var(--text-muted)] font-normal">
-                {bundle.toc.length}
+                {activeToc.length}
               </span>
             </span>
             {tocOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
           </button>
           {tocOpen && (
             <div className="max-h-52 overflow-y-auto px-2.5 pb-2.5 space-y-0.5">
-              {bundle.toc.map((item, idx) => (
+              {activeToc.map((item, idx) => (
                 <button
                   key={`${item.text}-${idx}`}
                   type="button"
@@ -261,60 +353,41 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
         </div>
       )}
 
-      {/* Full 32-Section Curriculum Index */}
+      {/* Exam-First Sidebar: 20 Mainline Chapters + Collapsible 12 Zero-Exercise Chapters */}
       <div className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
-        {groupedCurriculum.map((grp) => (
+        <div className="px-2 flex items-center justify-between fs-ui font-semibold text-[var(--text-primary)]">
+          <span>🔥 高分主线（{curriculum.length - zeroExItems.length} 讲）</span>
+          <span className="text-[var(--text-muted)] font-normal">353 题</span>
+        </div>
+
+        {mainlineGroups.map((grp) => (
           <div key={grp.name}>
             <div className="px-2 pb-1 fs-ui font-semibold text-[var(--text-muted)]">
               {grp.name}
             </div>
-            <div className="space-y-0.5">
-              {grp.items.map((item) => {
-                const active = item.id === activeChapterId;
-                const st = chapterStatus[item.id] || 'unread';
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      onSelectChapter(item.id);
-                      setMobileDrawerOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 text-left fs-ui border-l-2 ui-transition cursor-pointer ${
-                      active
-                        ? 'border-l-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
-                        : item.isOptional
-                        ? 'border-l-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
-                        : 'border-l-transparent text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2 min-w-0">
-                      <CheckCircle2
-                        className={`w-4 h-4 shrink-0 ${
-                          st === 'done'
-                            ? 'text-[var(--success)]'
-                            : active
-                            ? 'text-[var(--accent)]'
-                            : 'text-[var(--border-strong)]'
-                        }`}
-                      />
-                      <span className="truncate">{item.title}</span>
-                    </span>
-                    <span className="shrink-0 flex items-center gap-1.5 tabular-nums fs-ui text-[var(--text-muted)]">
-                      {item.videoCount > 0 && (
-                        <PlayCircle
-                          className="w-3.5 h-3.5 text-[var(--accent)]"
-                          aria-label="含视频直觉导学"
-                        />
-                      )}
-                      {item.totalCount > 0 && <span>{item.totalCount}</span>}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            <div className="space-y-0.5">{grp.items.map(renderSidebarItem)}</div>
           </div>
         ))}
+
+        {zeroExItems.length > 0 && (
+          <div className="pt-2 border-t border-[var(--border-subtle)]">
+            <button
+              type="button"
+              onClick={() => setZeroExOpen((v) => !v)}
+              className="w-full px-2 py-1.5 flex items-center justify-between fs-ui font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              <span>📦 零真题概念速览（{zeroExItems.length} 讲）</span>
+              {zeroExOpen ? (
+                <ChevronDown className="w-4 h-4" />
+              ) : (
+                <ChevronRight className="w-4 h-4" />
+              )}
+            </button>
+            {zeroExOpen && (
+              <div className="mt-1 space-y-0.5">{zeroExItems.map(renderSidebarItem)}</div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -401,14 +474,14 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
         ) : (
           <div className="py-8 space-y-4">
             <div className="fs-section font-semibold text-[var(--text-primary)]">
-              概念建构章节，配合视频导学与正文原题演练
+              零真题概念底座 · 建议速扫速查表后直奔后续真题
             </div>
             <p className="fs-body text-[var(--text-secondary)] m-0">
-              涉及后续行列式或特征值工具的真题已按先修依赖自动后置，避免未学先算。读完本讲主干后，可按需展开文末折叠的教材习题，或预览下方解锁的后续真题：
+              本讲不直接出期末大题，涉及其前置知识的真题已全部汇总在下方对应高分章节：
             </p>
             {bundle && bundle.futureUnlocks.length > 0 && (
               <div className="pt-3 border-t border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]">
-                {bundle.futureUnlocks.slice(0, 8).map((u) => (
+                {bundle.futureUnlocks.slice(0, 10).map((u) => (
                   <button
                     key={`${u.id}-${u.target_section}`}
                     type="button"
@@ -461,7 +534,7 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
                 : 'text-[var(--text-secondary)]'
             }`}
           >
-            讲义精读
+            高分速查
           </button>
           <button
             type="button"
@@ -534,21 +607,20 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
 
               {bundle && (
                 <span className="hidden sm:inline-flex items-center gap-1.5 fs-ui text-[var(--text-muted)] tabular-nums px-2">
-                  <span>主干约 {bundle.coreReadMinutes} 分钟</span>
-                  {bundle.isOptional && (
-                    <span className="px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--text-secondary)] font-medium">
-                      选读
-                    </span>
-                  )}
+                  <span>
+                    {showingFull
+                      ? `完整教材约 ${bundle.fullReadMinutes} 分钟`
+                      : `速查约 ${bundle.examReadMinutes} 分钟`}
+                  </span>
                 </span>
               )}
             </div>
 
             <div className="flex items-center gap-2 sm:gap-2.5">
-              {/* Reading Mode Switch: Lite vs Full */}
+              {/* Mode Switch: Exam-First Lite vs Lazy-Loaded Full Textbook */}
               <div
                 role="radiogroup"
-                aria-label="讲义展开模式"
+                aria-label="内容视图切换"
                 className="inline-flex items-center rounded-md bg-[var(--bg-subtle)] p-0.5 border border-[var(--border-subtle)]"
               >
                 <button
@@ -556,29 +628,29 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
                   role="radio"
                   aria-checked={readingMode === 'lite'}
                   onClick={() => onChangeReadingMode('lite')}
-                  title="默认折叠繁琐细节拆解与教材课后题，先吃透核心概念与直觉"
+                  title="仅展示速查一张表、考场起手式与必避易错坑"
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded fs-ui font-medium ui-transition cursor-pointer ${
                     readingMode === 'lite'
                       ? 'bg-[var(--bg-surface)] text-[var(--accent)] font-semibold'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  <Layers className="w-3.5 h-3.5" />
-                  <span>精简主干</span>
+                  <Zap className="w-3.5 h-3.5" />
+                  <span>⚡ 高分极简</span>
                 </button>
                 <button
                   type="button"
                   role="radio"
                   aria-checked={readingMode === 'full'}
                   onClick={() => onChangeReadingMode('full')}
-                  title="一键展开所有随堂拆解、北邮讲义补全与课后习题详证"
+                  title="按需懒加载完整 Strang × 北邮讲义推导与教材课后题"
                   className={`px-2.5 py-1 rounded fs-ui font-medium ui-transition cursor-pointer ${
                     readingMode === 'full'
                       ? 'bg-[var(--bg-surface)] text-[var(--accent)] font-semibold'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  全部展开
+                  📖 完整教材
                 </button>
               </div>
 
@@ -592,7 +664,7 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
                 }`}
               >
                 <CheckCircle2 className="w-4 h-4" />
-                {isDone ? '本讲已学完' : '标记学完'}
+                {isDone ? '本讲已通关' : '标记通关'}
               </button>
 
               {!practiceOpen && (
@@ -611,11 +683,11 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
           <div className="max-w-[740px] mx-auto px-5 sm:px-10 pt-4 pb-16">
             {loading ? (
               <div className="py-16 text-center fs-body text-[var(--text-muted)]">
-                正在加载讲义内容...
+                正在加载高分速查卡...
               </div>
             ) : loadError ? (
               <div className="border-l-2 border-[var(--danger)] bg-[var(--danger-soft)] p-4 fs-body text-[var(--danger)]">
-                加载讲义失败：{loadError}
+                加载失败：{loadError}
               </div>
             ) : bundle ? (
               <>
@@ -625,21 +697,47 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
                   onToggleWatched={onToggleVideoWatched}
                 />
 
-                <MathMarkdown
-                  markdown={bundle.markdown}
-                  theme={theme}
-                  onNavigateChapter={onSelectChapter}
-                />
+                {readingMode === 'full' && fullLoading ? (
+                  <div className="py-12 text-center fs-body text-[var(--text-muted)]">
+                    正在按需加载完整教材正文与课后习题...
+                  </div>
+                ) : readingMode === 'full' && fullError ? (
+                  <div className="border-l-2 border-[var(--danger)] bg-[var(--danger-soft)] p-4 fs-body text-[var(--danger)]">
+                    加载完整教材失败：{fullError}
+                  </div>
+                ) : (
+                  <MathMarkdown
+                    markdown={activeMarkdown}
+                    theme={theme}
+                    onNavigateChapter={onSelectChapter}
+                  />
+                )}
+
+                {readingMode === 'lite' && bundle.hasFullBundle && bundle.id !== '3.0.2' && (
+                  <div className="mt-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div className="fs-ui text-[var(--text-secondary)]">
+                      当前为<strong className="text-[var(--text-primary)]">高分极简速查卡</strong>
+                      （约 {bundle.examReadMinutes} 分钟）。做题遇到定理不会推或想看教材例题时，可按需展开完整教材（约 {bundle.fullReadMinutes} 分钟）。
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onChangeReadingMode('full')}
+                      className="shrink-0 px-3.5 py-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent)] hover:text-[var(--accent)] fs-ui font-medium text-[var(--text-primary)] ui-transition cursor-pointer"
+                    >
+                      📖 按需加载完整教材
+                    </button>
+                  </div>
+                )}
 
                 {/* Quiet Metadata Footer + Downstream Unlock Preview */}
-                <div className="mt-10 pt-5 border-t border-[var(--border-subtle)] space-y-5">
+                <div className="mt-8 pt-5 border-t border-[var(--border-subtle)] space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-2 fs-ui text-[var(--text-muted)] tabular-nums">
                     <span>
                       {bundle.group}
                       {bundle.isSupplement ? ' / 增补讲义' : ''}
                     </span>
                     <span>
-                      主干约 {bundle.coreReadMinutes} 分钟（含全部详证 {bundle.fullReadMinutes} 分钟）
+                      高分速查 {bundle.examReadMinutes} 分钟 / 完整教材 {bundle.fullReadMinutes} 分钟
                     </span>
                   </div>
 
@@ -685,7 +783,7 @@ export const StudyWorkspace: React.FC<StudyWorkspaceProps> = ({
                   )}
                 </div>
 
-                {/* Mobile Single Primary Action CTA after reading */}
+                {/* Mobile Single Primary Action CTA */}
                 {exerciseStats.total > 0 && (
                   <div className="lg:hidden mt-8">
                     <button

@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Flame, Search } from 'lucide-react';
 import {
   AttemptRecord,
   CurriculumItem,
@@ -13,6 +13,7 @@ interface QuestionBankViewProps {
   exercises: ExerciseItem[];
   attempts: Record<string, AttemptRecord>;
   theme: 'light' | 'dark';
+  initialYearFilter?: string;
   onUpdateAttempt: (exerciseId: string, updater: (prev: AttemptRecord) => AttemptRecord) => void;
   onJumpSection: (sectionId: string) => void;
 }
@@ -26,21 +27,36 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
   exercises,
   attempts,
   theme,
+  initialYearFilter = 'ALL',
   onUpdateAttempt,
   onJumpSection,
 }) => {
   const [groupMode, setGroupMode] = useState<GroupMode>('target');
   const [selectedBucket, setSelectedBucket] = useState<string>('ALL');
+  const [yearFilter, setYearFilter] = useState<string>(initialYearFilter);
   const [synthesisFilter, setSynthesisFilter] = useState<SynthesisFilter>('all');
   const [stateFilter, setStateFilter] = useState<StateFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [visibleLimit, setVisibleLimit] = useState<number>(20);
+
+  useEffect(() => {
+    setYearFilter(initialYearFilter || 'ALL');
+    setVisibleLimit(20);
+  }, [initialYearFilter]);
 
   const sectionTitles = useMemo(() => {
     const m: Record<string, string> = {};
     for (const c of curriculum) m[c.id] = c.title;
     return m;
   }, [curriculum]);
+
+  const years = useMemo(() => {
+    const s = new Set<string>();
+    for (const ex of exercises) {
+      if (ex.year) s.add(ex.year);
+    }
+    return Array.from(s).sort((a, b) => b.localeCompare(a));
+  }, [exercises]);
 
   const buckets = useMemo(() => {
     if (groupMode === 'target') {
@@ -51,6 +67,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
           label: c.title,
           count: c.totalCount,
           synthCount: c.synthesisCount,
+          isHighFreq: c.isHighFreq,
         }));
     }
     const counts = new Map<string, { count: number; synth: number }>();
@@ -68,6 +85,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
         label: key,
         count: val.count,
         synthCount: val.synth,
+        isHighFreq: false,
       }));
   }, [groupMode, curriculum, exercises]);
 
@@ -79,6 +97,12 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
           groupMode === 'target' ? ex.target_section : normalizePdfChapter(ex.pdf_chapter);
         if (key !== selectedBucket) return false;
       }
+      if (yearFilter === 'RECENT_2Y') {
+        if (ex.year !== '2023-2024' && ex.year !== '2025-2026') return false;
+      } else if (yearFilter !== 'ALL' && ex.year !== yearFilter) {
+        return false;
+      }
+
       if (synthesisFilter === 'direct' && ex.is_synthesis) return false;
       if (synthesisFilter === 'synthesis' && !ex.is_synthesis) return false;
 
@@ -94,7 +118,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
       }
       return true;
     });
-  }, [exercises, selectedBucket, groupMode, synthesisFilter, stateFilter, attempts, searchQuery]);
+  }, [exercises, selectedBucket, groupMode, yearFilter, synthesisFilter, stateFilter, attempts, searchQuery]);
 
   const shown = filtered.slice(0, visibleLimit);
 
@@ -110,7 +134,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
             真题依赖检索与分类对照
           </h1>
           <p className="fs-body text-[var(--text-secondary)] mt-1.5 mb-0">
-            对比查看「教材先修重排章节」与「原习题册章节」，所有跨章题严格解锁于全部前置考点之后。
+            对比查看「教材先修重排章节」与「原习题册章节」，支持一键筛选近两年真题冲刺手算。
           </p>
         </div>
 
@@ -157,7 +181,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Clean Vertical Index Rail (No Nested Cage) */}
+        {/* Left Clean Vertical Index Rail */}
         <aside className="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-[82px]">
           <div className="max-h-[72dvh] overflow-y-auto divide-y divide-[var(--border-subtle)] pr-2">
             <button
@@ -192,7 +216,12 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       : 'border-l-transparent text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
                   }`}
                 >
-                  <span className="truncate">{b.label}</span>
+                  <span className="truncate flex items-center gap-1.5">
+                    {b.isHighFreq && (
+                      <Flame className="w-3.5 h-3.5 text-[var(--warn)] shrink-0" />
+                    )}
+                    <span className="truncate">{b.label}</span>
+                  </span>
                   <span className="shrink-0 tabular-nums text-[var(--text-muted)]">
                     {b.count}
                     {b.synthCount > 0 ? ` (${b.synthCount}综)` : ''}
@@ -205,7 +234,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
 
         {/* Right Filter Strip + Exercise Paper Sheet */}
         <section className="lg:col-span-8 xl:col-span-9 space-y-5">
-          <div className="bg-[var(--bg-subtle)] rounded-lg p-3.5 flex flex-wrap items-center gap-3">
+          <div className="bg-[var(--bg-subtle)] rounded-lg p-3.5 flex flex-wrap items-center gap-2.5">
             <div className="relative flex-1 min-w-[200px]">
               <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -221,6 +250,40 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setYearFilter((y) => (y === 'RECENT_2Y' ? 'ALL' : 'RECENT_2Y'));
+                  setVisibleLimit(20);
+                }}
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border fs-ui font-medium ui-transition cursor-pointer ${
+                  yearFilter === 'RECENT_2Y'
+                    ? 'border-[var(--warn)] bg-[var(--warn-soft)] text-[var(--warn)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <Flame className="w-3.5 h-3.5" />
+                仅看近两年 (68题)
+              </button>
+
+              <select
+                value={yearFilter}
+                aria-label="年份筛选"
+                onChange={(e) => {
+                  setYearFilter(e.target.value);
+                  setVisibleLimit(20);
+                }}
+                className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 fs-ui text-[var(--text-primary)]"
+              >
+                <option value="ALL">全部年份</option>
+                <option value="RECENT_2Y">🔥 近两年（2023–2026）</option>
+                {years.map((yr) => (
+                  <option key={yr} value={yr}>
+                    {yr}
+                  </option>
+                ))}
+              </select>
+
               <select
                 value={synthesisFilter}
                 aria-label="题型筛选"
@@ -263,7 +326,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                 onClick={() => onJumpSection(selectedBucket)}
                 className="text-[var(--accent)] font-medium hover:underline cursor-pointer"
               >
-                去阅读「{sectionTitles[selectedBucket]}」讲义
+                去查看「{sectionTitles[selectedBucket]}」高分速查卡
               </button>
             )}
           </div>

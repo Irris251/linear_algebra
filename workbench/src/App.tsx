@@ -42,8 +42,8 @@ function parseHashRoute(): { view: AppView; chapterId?: string } {
   }
   if (h === '/bank') return { view: 'bank' };
   if (h === '/wrongbook') return { view: 'wrongbook' };
-  if (h === '/overview') return { view: 'overview' };
-  return { view: 'study' };
+  if (h === '/overview' || h === '' || h === '/') return { view: 'overview' };
+  return { view: 'overview' };
 }
 
 export function App() {
@@ -57,9 +57,10 @@ export function App() {
 
   const [view, setView] = useState<AppView>(() => parseHashRoute().view);
   const [activeChapterId, setActiveChapterId] = useState<string>(
-    () => parseHashRoute().chapterId || '1.1'
+    () => parseHashRoute().chapterId || '2.5'
   );
   const [focusExerciseId, setFocusExerciseId] = useState<string | null>(null);
+  const [bankYearPreset, setBankYearPreset] = useState<string>('ALL');
   const [chapterBundle, setChapterBundle] = useState<ChapterBundle | null>(null);
   const [chapterLoading, setChapterLoading] = useState<boolean>(true);
   const [chapterError, setChapterError] = useState<string>('');
@@ -229,7 +230,10 @@ export function App() {
     }));
   }, []);
 
-  const navigateView = (nextView: AppView) => {
+  const navigateView = (nextView: AppView, yearPreset: string = 'ALL') => {
+    if (nextView === 'bank') {
+      setBankYearPreset(yearPreset);
+    }
     setView(nextView);
     if (nextView === 'study') {
       window.location.hash = `#/chapter/${activeChapterId}`;
@@ -350,7 +354,7 @@ export function App() {
         <div className="flex items-center gap-3 sm:gap-7 min-w-0 flex-1 h-full overflow-hidden">
           <button
             type="button"
-            onClick={() => navigateView('study')}
+            onClick={() => navigateView('overview')}
             className="flex items-baseline gap-2 shrink-0 cursor-pointer group"
           >
             <span
@@ -363,22 +367,22 @@ export function App() {
               style={{ fontSize: '1.1875rem', letterSpacing: '-0.03em' }}
               className="hidden sm:inline font-bold text-[var(--text-primary)] leading-none"
             >
-              线性代数工作台 · 精简版
+              线性代数 · 高分刷题版
             </span>
           </button>
 
           <nav className="flex items-center gap-1 sm:gap-5 h-full min-w-0 overflow-x-auto">
             {(
               [
+                ['overview', '高分地图', '地图', Compass],
                 ['study', '学练工作台', '学练', BookOpen],
+                ['bank', '353 真题库', '题库', Layers],
                 [
                   'wrongbook',
                   `错题本${activeWrongCount > 0 ? ` (${activeWrongCount})` : ''}`,
                   `错题${activeWrongCount > 0 ? `(${activeWrongCount})` : ''}`,
                   BookmarkX,
                 ],
-                ['bank', '353 真题库', '题库', Layers],
-                ['overview', '学习地图', '地图', Compass],
               ] as [AppView, string, string, React.FC<{ className?: string }>][]
             ).map(([key, fullLabel, shortLabel, Icon]) => {
               const active = view === key;
@@ -584,6 +588,7 @@ export function App() {
             exercises={allExercises}
             attempts={studyState.attempts}
             theme={studyState.uiPrefs.theme}
+            initialYearFilter={bankYearPreset}
             onUpdateAttempt={updateAttempt}
             onJumpSection={navigateChapter}
           />
@@ -599,7 +604,7 @@ export function App() {
             lastChapterId={activeChapterId}
             onSelectChapter={navigateChapter}
             onOpenWrongBook={() => navigateView('wrongbook')}
-            onOpenBank={() => navigateView('bank')}
+            onOpenBank={(preset?: string) => navigateView('bank', preset || 'ALL')}
           />
         )}
       </div>
